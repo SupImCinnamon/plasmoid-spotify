@@ -8,6 +8,7 @@ import org.kde.kcmutils as KCM
 KCM.SimpleKCM {
     property string cfg_playerIdentityDefault
     property bool cfg_showLyricsDefault
+    property bool cfg_showActiveWindowWhenIdleDefault
     property bool cfg_highlightCurrentLineDefault
     property int cfg_currentLineOffsetDefault
     property int cfg_lyricsFontSizeDefault
@@ -34,6 +35,7 @@ KCM.SimpleKCM {
     property alias cfg_transparentBackground: transparentBackground.checked
 
     property alias cfg_showLyrics: showLyrics.checked
+    property alias cfg_showActiveWindowWhenIdle: showActiveWindowWhenIdle.checked
     property alias cfg_highlightCurrentLine: highlightCurrentLine.checked
     property alias cfg_currentLineOffset: currentLineOffset.value
     property alias cfg_lyricsFontSize: lyricsFontSize.value
@@ -95,6 +97,13 @@ KCM.SimpleKCM {
         CheckBox {
             id: showLyrics
             text: "Show lyrics"
+            Layout.alignment: Qt.AlignLeft
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+        }
+
+        CheckBox {
+            id: showActiveWindowWhenIdle
+            text: "Show the active window when no player is running"
             Layout.alignment: Qt.AlignLeft
             Layout.leftMargin: Kirigami.Units.largeSpacing
         }

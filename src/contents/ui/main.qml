@@ -8,13 +8,22 @@ import org.kde.plasma.core as PlasmaCore
 PlasmoidItem {
     id: widget
 
-    Plasmoid.status: PlasmaCore.Types.HiddenStatus
+    Plasmoid.status: pickStatus()
     Plasmoid.backgroundHints: plasmoid.configuration.transparentBackground
         ? PlasmaCore.Types.NoBackground
         : PlasmaCore.Types.DefaultBackground
 
-    Layout.preferredWidth: row.implicitWidth
+    Layout.preferredWidth: showingActiveWindow ? activeWindow.implicitWidth : row.implicitWidth
     Layout.preferredHeight: row.implicitHeight
+
+    readonly property bool showingActiveWindow: !spotify.ready && plasmoid.configuration.showActiveWindowWhenIdle
+
+    function pickStatus() {
+        if (spotify.ready || plasmoid.configuration.showActiveWindowWhenIdle) {
+            return PlasmaCore.Types.ActiveStatus
+        }
+        return PlasmaCore.Types.HiddenStatus
+    }
 
     readonly property int volumeStep: 2
 
@@ -29,12 +38,20 @@ PlasmoidItem {
         id: spotify
     }
 
+    Connections {
+        target: plasmoid.configuration
+
+        function onShowActiveWindowWhenIdleChanged() {
+            Plasmoid.status = pickStatus()
+        }
+    }
+
     /* Signal handlers */
     Connections {
         target: spotify
 
         function onReadyChanged() {
-            Plasmoid.status = spotify.ready ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
+            Plasmoid.status = pickStatus()
         }
 
         function onPositionChanged() {
@@ -101,8 +118,16 @@ PlasmoidItem {
         }
     }
 
+    ActiveWindow {
+        id: activeWindow
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        visible: widget.showingActiveWindow
+    }
+
     RowLayout {
         id: row
+        visible: !widget.showingActiveWindow
         anchors.fill: parent
         // Left-aligned lyrics have no side padding: clip long lines short of the widget's edge
         anchors.rightMargin: plasmoid.configuration.alignLyricsLeft ? 10 : 0

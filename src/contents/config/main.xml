@@ -31,6 +31,10 @@
             <label>Use alternative line height calculation</label>
             <default>false</default>
         </entry>
+        <entry name="showActiveWindowWhenIdle" type="Bool">
+            <label>Show the active window when no player is running</label>
+            <default>false</default>
+        </entry>
         <entry name="alignLyricsLeft" type="Bool">
             <label>Align lyrics to the left</label>
             <default>false</default>
