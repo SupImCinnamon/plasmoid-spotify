@@ -104,6 +104,8 @@ PlasmoidItem {
     RowLayout {
         id: row
         anchors.fill: parent
+        // Left-aligned lyrics have no side padding: clip long lines short of the widget's edge
+        anchors.rightMargin: plasmoid.configuration.alignLyricsLeft ? 10 : 0
         spacing: 0
         clip: true
 
