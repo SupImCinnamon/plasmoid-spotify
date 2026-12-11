@@ -12,6 +12,7 @@ KCM.SimpleKCM {
     property int cfg_currentLineOffsetDefault
     property int cfg_lyricsFontSizeDefault
     property bool cfg_alternativeLineHeightCalculationDefault
+    property bool cfg_alignLyricsLeftDefault
     property string cfg_lyricsFontFamilyDefault
     property string cfg_lyricsTextColorDefault
 
@@ -37,6 +38,7 @@ KCM.SimpleKCM {
     property alias cfg_currentLineOffset: currentLineOffset.value
     property alias cfg_lyricsFontSize: lyricsFontSize.value
     property alias cfg_alternativeLineHeightCalculation: alternativeLineHeightCalculation.checked
+    property alias cfg_alignLyricsLeft: alignLyricsLeft.checked
     property string cfg_lyricsFontFamily
 
     property bool cfg_useCustomLyricsColorDefault
@@ -132,6 +134,15 @@ KCM.SimpleKCM {
             Layout.alignment: Qt.AlignLeft
             enabled: showLyrics.checked
             Layout.leftMargin: 20
+        }
+
+        CheckBox {
+            id: alignLyricsLeft
+            text: "Align lyrics to the left (no padding)"
+            ToolTip.text: "Show lyrics aligned to the far left without side padding. Combine with hidden album cover, title and artist for a lyrics-only view."
+            Layout.alignment: Qt.AlignLeft
+            Layout.leftMargin: 20
+            enabled: showLyrics.checked
         }
 
         RowLayout {
