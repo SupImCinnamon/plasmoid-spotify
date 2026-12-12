@@ -20,7 +20,8 @@ Text {
     font.pixelSize: plasmoid.configuration.lyricsFontSize
     font.family: plasmoid.configuration.lyricsFontFamily
     lineHeightMode: Text.FixedHeight
-    lineHeight: font.pixelSize + font.pixelSize * 0.2
+    // Exactly two lines fill the widget's height: the current line and the next one.
+    lineHeight: parent ? Math.max(font.pixelSize, parent.height / 2) : font.pixelSize * 1.2
 
     property var lyrics: null
     property var spotify: null
@@ -28,6 +29,7 @@ Text {
     property var lineCount: 0
     property var renderedLineIndex: -1
     property var renderedHighlighted: false
+    property var renderedScrollIndex: -2
     property bool centeredLyrics: false
     property bool leftAlign: false
 
@@ -85,9 +87,16 @@ Text {
             ? darkenColor(plasmoid.configuration.lyricsTextColor, 0.45)
             : "gray";
 
+        // Lines past the next one are drawn transparent: tall glyphs and accents
+        // reach above their own line and would peek in under the two shown lines.
+        let scrollIndex = getScrollLineIndex();
+        let lastShownLine = Math.max(0, scrollIndex + plasmoid.configuration.currentLineOffset + 1);
+
         if (lyrics !== null && lyrics) {
             lyrics.forEach((line, i) => {
-                if (i === currentLineIndex || !highlight) {
+                if (i > lastShownLine) {
+                    builder += `<span style="color:transparent">${line.text}</span>`;
+                } else if (i === currentLineIndex || !highlight) {
                     builder += line.text;
                 } else {
                     builder += `<span style="color:${unhighlightedColor}">${line.text}</span>`;
@@ -104,6 +113,7 @@ Text {
         textElement.text = builder;
         renderedLineIndex = currentLineIndex;
         renderedHighlighted = highlight;
+        renderedScrollIndex = scrollIndex;
     }
 
     function updateTargetPosition(animated = true) {
@@ -133,6 +143,10 @@ Text {
             return true;
         }
 
+        if (renderedScrollIndex !== getScrollLineIndex()) {
+            return true;
+        }
+
         let currentLineIndex = getCurrentLineIndex();
         if (renderedLineIndex === currentLineIndex) {
             return false;
@@ -158,8 +172,14 @@ Text {
         return target;
     }
 
+    // The line the view scrolls to: looks half a transition ahead, so the
+    // scroll is centered on the moment the line starts.
+    function getScrollLineIndex() {
+        return getCurrentLineIndex(transitionDuration / 1000 / 2);
+    }
+
     function calculateTargetY() {
-        let currentLineIndex = getCurrentLineIndex(transitionDuration / 1000 / 2);
+        let currentLineIndex = getScrollLineIndex();
         if (!(currentLineIndex >= 0 && lineCount > 0)) {
             return textElement.parent.height / 2 - textElement.lineHeight / 2;
         }
@@ -174,12 +194,13 @@ Text {
             return textElement.parent.height / 2 - offsetY + lineHeight / 2 - 3;
         }
 
+        // Show two lines (current on top, next below), centered as a block.
+        // Lines are exactly lineHeight apart (contentHeight / lineCount is not:
+        // it includes the last line's descent, which makes the scroll overshoot).
         let lineHeight = textElement.lineHeight;
-        let visibleLines = Math.floor(textElement.height / lineHeight);
-        let targetLineInView = Math.floor(visibleLines / 2);
-
-        let targetLineIndex = currentLineIndex - targetLineInView + plasmoid.configuration.currentLineOffset;
-        return -targetLineIndex * lineHeight;
+        let blockOffset = (textElement.parent.height - 2 * lineHeight) / 2;
+        let targetLineIndex = currentLineIndex + plasmoid.configuration.currentLineOffset;
+        return blockOffset - targetLineIndex * lineHeight;
     }
 
 }
